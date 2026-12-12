@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: cómo vender con Mobile One</title>
+<meta name="description" content="Aprende el flujo de venta de Mobile One, en caja o con el POS móvil, con una guía paso a paso.">
+<link rel="icon" href="assets/Isotipo-logo.svg">
+<link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="bg__glow"></span><span class="bg__grid"></span></div>
+
+<header class="top">
+  <a class="top__brand" href="#" data-go="home" aria-label="Mobile One, volver al inicio"><img src="assets/Imagotipo-logo.svg" alt="Mobile One"></a>
+  <div class="top__right">
+    <span class="top__tag">Tutorial de venta</span>
+    <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true" aria-label="Voz de la guía: activada" title="Voz de la guía">
+      <svg class="ic ic--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      <svg class="ic ic--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section class="home" id="home" aria-labelledby="home-title">
+    <p class="eyebrow">Guía interactiva · 2 minutos</p>
+    <h1 id="home-title">Aprende a vender con <span class="grad">Mobile One</span></h1>
+    <p class="lead">Te acompaño paso a paso en una venta de principio a fin. Tú haces los clics, yo te cuento qué está pasando.</p>
+    <button class="intro-btn" id="btn-intro" type="button"><span class="orb" id="orb-intro" aria-hidden="true"><img src="assets/Isotipo-logo.svg" alt=""></span><span>Escucha a tu guía</span></button>
+    <div class="choices">
+      <button class="choice" type="button" data-flow="caja">
+        <span class="choice__ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="25" rx="4"/><path d="M17 41h14M24 33v8"/></svg></span>
+        <span class="choice__t">Vender en caja</span>
+        <span class="choice__d">Caja de escritorio: ingreso con PIN, carro, cliente, pago y boleta.</span>
+        <span class="choice__m">9 pasos · 2 min</span>
+        <span class="choice__go">Empezar <i>→</i></span>
+      </button>
+      <button class="choice" type="button" data-flow="pos">
+        <span class="choice__ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="5"/><rect x="18" y="10" width="12" height="18" rx="2"/><path d="M20 36h8"/></svg></span>
+        <span class="choice__t">Vender en sala con POS móvil</span>
+        <span class="choice__d">Sin fila: busca, ve el stock de la red, aplica promos y cobra ahí mismo.</span>
+        <span class="choice__m">7 pasos · 90 seg</span>
+        <span class="choice__go">Empezar <i>→</i></span>
+      </button>
+    </div>
+    <p class="hint"><kbd>←</kbd> <kbd>→</kbd> para moverte · <kbd>Esc</kbd> para volver · Puedes silenciar la voz arriba a la derecha</p>
+  </section>
+
+  <!-- TUTORIAL -->
+  <section class="player" id="player" hidden aria-label="Tutorial">
+    <div class="player__bar">
+      <button class="link-btn" type="button" data-go="home"><span aria-hidden="true">←</span> Elegir otro flujo</button>
+      <div class="progress" id="progress" role="progressbar" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-label="Progreso del tutorial"></div>
+      <span class="player__count" id="count">Paso 1 de 9</span>
+    </div>
+    <div class="player__grid">
+      <div class="stage" id="stage">
+        <div class="stage__fit" id="fit"><div class="device" id="device"></div></div>
+        <div class="ring" id="ring" hidden></div>
+        <div class="nudge" id="nudge" hidden>Toca el botón resaltado</div>
+      </div>
+      <aside class="guide" aria-live="polite">
+        <div class="guide__head">
+          <span class="orb" id="orb" aria-hidden="true"><img src="assets/Isotipo-logo.svg" alt=""></span>
+          <div><b class="guide__name">Tu guía Mobile One</b><small class="guide__state" id="state">Hablando…</small></div>
+        </div>
+        <h2 class="guide__title" id="g-title"></h2>
+        <p class="guide__text" id="g-text"></p>
+        <p class="guide__do" id="g-do"></p>
+        <div class="guide__ctrl">
+          <button class="btn btn--ghost" id="btn-prev" type="button">← Anterior</button>
+          <button class="btn btn--ghost" id="btn-replay" type="button" aria-label="Repetir la voz">↻ Repetir</button>
+          <button class="btn btn--ghost" id="btn-skip" type="button">Saltar →</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="done" id="done" hidden aria-labelledby="done-title">
+    <div class="done__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="done-title">¡Venta completada!</h2>
+    <p id="done-text" class="lead"></p>
+    <div class="done__btns">
+      <button class="btn btn--primary" id="btn-other" type="button"></button>
+      <button class="btn btn--ghost" id="btn-again" type="button">Repetir este flujo</button>
+      <button class="btn btn--ghost" data-go="home" type="button">Volver al inicio</button>
+    </div>
+    <p class="done__cta">¿Quieres verlo con tus productos y tu ERP? <a href="https://mobile-one.io" target="_blank" rel="noopener">Agenda una demo</a></p>
+  </section>
+</main>
+
+<audio id="voice" preload="auto"></audio>
+<script src="app.js?v=11"></script>
+</body>
+</html>
