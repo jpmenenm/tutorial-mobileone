@@ -284,7 +284,7 @@
     stopVoice();
     const state = $('#state');
     if (!sound && !force) { state.textContent = 'Voz silenciada'; return; }
-    voice.src = `audio/${name}.m4a?v=2`;
+    voice.src = `audio/${name}.m4a?v=3`;
     voice.onplay = () => { orb.classList.add('is-talking'); state.textContent = 'Hablando…'; };
     voice.onended = () => { orb.classList.remove('is-talking'); state.textContent = 'Tu turno'; };
     voice.onerror = () => { orb.classList.remove('is-talking'); state.textContent = 'Lee el texto y sigue'; };
@@ -358,7 +358,7 @@
   $$('[data-go="home"]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); home(); }));
   $('#btn-other').addEventListener('click', () => start(flow.other));
   $('#btn-again').addEventListener('click', () => start(flowKey));
-  $('#btn-intro').addEventListener('click', () => { stopVoice(); voice.src = 'audio/intro.m4a?v=2'; const o = $('#orb-intro'); voice.onplay = () => o.classList.add('is-talking'); voice.onended = voice.onerror = () => o.classList.remove('is-talking'); voice.play().catch(() => {}); });
+  $('#btn-intro').addEventListener('click', () => { stopVoice(); voice.src = 'audio/intro.m4a?v=3'; const o = $('#orb-intro'); voice.onplay = () => o.classList.add('is-talking'); voice.onended = voice.onerror = () => o.classList.remove('is-talking'); voice.play().catch(() => {}); });
   $('#btn-sound').addEventListener('click', () => setSound(!sound));
   $('#btn-prev').addEventListener('click', () => { if (flow) go(idx - 1); });
   $('#btn-skip').addEventListener('click', () => { if (!flow) return; next(); });
