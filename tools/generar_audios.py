@@ -20,6 +20,7 @@ os.makedirs(os.path.join(ROOT, "audio"), exist_ok=True)
 for aud, text in items.items():
     if only and aud not in only:
         continue
+    text = re.sub(r'\bPOS\b', 'pos', text)  # que lo lea como palabra («pos») y no deletree P-O-S
     wav = f"/tmp/{aud}.wav"
     out = os.path.join(ROOT, "audio", f"{aud}.m4a")
     for intento in range(5):
