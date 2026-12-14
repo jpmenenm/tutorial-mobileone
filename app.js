@@ -38,6 +38,26 @@
     <button class="hs" id="hs" type="button" aria-label="Zona a tocar"></button>
   </div>`;
 
+
+  const postHTML = `
+  <div class="shot" id="shot">
+    <img id="shot-img" alt="Pantalla de la caja de Mobile One" src="assets/caja/37.jpg">
+    <div class="ov-folio" id="ov-folio" hidden><span id="ov-folio-v">Ej: 1003</span></div>
+    <div class="ov-used" id="ov-used" hidden>Reimpresión usada · 1 de 1</div>
+    <div class="ov-cnt" id="ov-cnt" hidden>Impresos 0 de 3</div>
+    <div class="ov-toast" id="ov-toast" hidden></div>
+    <div class="ov-open" id="ov-tk" hidden>
+      <div class="ov-card">
+        <h2>Tickets de cambio</h2>
+        <p>¿Cuántos tickets de cambio desea imprimir?</p>
+        <div class="ov-step"><i>−</i><b id="ov-tk-n">2</b><i>+</i></div>
+        <small id="ov-tk-sub">Venta de 3 unidades · máximo 3</small>
+        <div class="ov-acts"><span>Cancelar</span><div class="ov-btn" id="ov-tk-btn">Imprimir</div></div>
+      </div>
+    </div>
+    <button class="hs" id="hs" type="button" aria-label="Zona a tocar"></button>
+  </div>`;
+
   const posHTML = `
   <div class="term rep"><div class="term__scr">
     <section class="scr" id="scr-home">
@@ -149,7 +169,7 @@
   /* Caja: pantallas reales (capturas de la app de escritorio). img = captura; hs = zona a tocar [x,y,w,h] en px de la captura (1920×1200); focus = [cx,cy,ancho] para acercar. */
   function shot(img, hs, focus) {
     $('#shot-img').src = `assets/caja/${img}.jpg`;
-    $('#ov-login').hidden = true; $('#ov-pin').hidden = true; $('#ov-open').hidden = true;
+    ['ov-login', 'ov-pin', 'ov-open', 'ov-tk', 'ov-folio', 'ov-used', 'ov-cnt', 'ov-toast'].forEach((i) => { const e = $('#' + i); if (e) e.hidden = true; });
     const h = $('#hs'); h.hidden = !hs;
     if (hs) Object.assign(h.style, { left: hs[0] + 'px', top: hs[1] + 'px', width: hs[2] + 'px', height: hs[3] + 'px' });
     const sh = $('#shot'); const W = 1920, H = 1200;
@@ -159,6 +179,9 @@
     sh.style.transform = `scale(${z}) translate(${-x}px, ${-y}px)`;
   }
   const typeInto = async (el, txt, ms = 120) => { el.textContent = ''; for (const c of txt) { el.textContent += c; await wait(ms); } };
+
+  const pToast = async (t) => { const e = $('#ov-toast'); e.textContent = t; e.hidden = false; await wait(1300); e.hidden = true; };
+  const p43 = (used, n) => { $('#ov-used').hidden = !used; $('#ov-cnt').hidden = n === null; if (n !== null) $('#ov-cnt').textContent = `Impresos ${n} de 3`; };
 
   /* ───────────── Flujos ───────────── */
   const FLOWS = {
@@ -191,6 +214,32 @@
         { t: 'Finaliza la venta', say: 'Todo el total quedó pagado, y ves cuánto vuelto entregar. Toca Finalizar venta.', do: 'Toca «Finalizar venta»', audio: 'm16', target: '#hs', pre() { shot('35', [1620, 1091, 270, 50]); },
           async act() { shot('36', null); await wait(1200); } },
         { t: '¡Venta lista!', say: '¡Eso es todo! Venta completada, con su boleta electrónica. Para atender al siguiente cliente, toca Nueva venta, o aprieta Enter.', do: 'Listo. Toca «Terminar» cuando quieras.', audio: 'm17', target: null, last: true, pre() { shot('37', null); } },
+      ],
+    },
+    post: {
+      html: postHTML, w: 1920, h: 1200, other: 'caja', otherLabel: 'Ver la venta en caja',
+      done: 'Ya sabes reimprimir una boleta (una vez, según lo que configure el administrador) e imprimir tickets de cambio (los que necesites, según la cantidad de productos).',
+      steps: [
+        { t: 'Tickets de cambio', say: 'Al terminar una venta, abajo a la derecha, tienes Imprimir documento y Tickets de cambio. El ticket de cambio es el comprobante que le entregas al cliente por cada producto, por si después quiere cambiarlo. Toca Tickets de cambio.', do: 'Toca «Tickets de cambio»', audio: 'r1', target: '#hs',
+          pre() { shot('37', [1371, 390, 158, 62], [1370, 440, 900]); },
+          async act() { $('#ov-tk').hidden = false; $('#ov-tk-n').textContent = '2'; await wait(250); } },
+        { t: 'Elige cuántos imprimir', say: 'Elige cuántos tickets quieres imprimir. Puedes imprimir los que quieras, según la cantidad de productos: esta venta tiene tres unidades, así que hasta tres. Toca Imprimir.', do: 'Toca «Imprimir»', audio: 'r2', target: '#ov-tk-btn',
+          pre() { shot('37', null); $('#ov-tk').hidden = false; $('#ov-tk-n').textContent = '2'; $('#ov-tk-sub').textContent = 'Venta de 3 unidades · máximo 3'; },
+          async act() { $('#ov-tk').hidden = true; await pToast('2 tickets de cambio enviados a imprimir'); } },
+        { t: 'Busca una venta anterior', say: 'Si el cliente vuelve más tarde y necesita otra copia de su boleta, entra a Ventas. Puedes buscar por número de folio, por cliente o por fechas. Escribe el folio y toca Buscar.', do: 'Toca «Buscar»', audio: 'r3', target: '#hs',
+          pre() { shot('40', [428, 234, 89, 34], [520, 200, 1000]); $('#ov-folio').hidden = false; $('#ov-folio-v').textContent = 'Ej: 1003'; $('#ov-folio').classList.remove('on'); },
+          async act() { $('#ov-folio').classList.add('on'); await typeInto($('#ov-folio-v'), '328'); await wait(300); } },
+        { t: 'Reimprime la boleta', say: 'Este es el detalle de la venta. Para reimprimir la boleta, toca Imprimir documento. Ojo: de forma estándar, una boleta se puede reimprimir una sola vez. El administrador de la tienda puede configurar ese límite.', do: 'Toca «Imprimir documento»', audio: 'r4', target: '#hs',
+          pre() { shot('43', [900, 662, 179, 34], [1000, 720, 900]); p43(false, 0); },
+          async act() { p43(true, 0); await pToast('Boleta reimpresa'); } },
+        { t: 'Ya no se puede reimprimir', say: 'Listo, la boleta se reimprimió. Fíjate que queda marcada como usada: no podrás reimprimirla otra vez, a menos que el administrador haya permitido más. Ahora, abajo están los tickets de cambio, con un contador: cuántos llevas impresos, de cuántos productos tiene la venta. Toca Tickets de cambio.', do: 'Toca «Tickets de cambio»', audio: 'r5', target: '#hs',
+          pre() { shot('43', [996, 718, 170, 34], [1000, 720, 900]); p43(true, 0); },
+          async act() { $('#ov-tk').hidden = false; $('#ov-tk-n').textContent = '3'; $('#ov-tk-sub').textContent = 'Venta de 3 unidades · máximo 3'; await wait(250); } },
+        { t: 'Imprime los que necesites', say: 'Aquí no hay límite de veces: imprime los tickets que necesites, hasta completar la cantidad de productos de la venta. Elige cuántos y toca Imprimir.', do: 'Toca «Imprimir»', audio: 'r6', target: '#ov-tk-btn',
+          pre() { shot('43', null); p43(true, 0); $('#ov-tk').hidden = false; $('#ov-tk-n').textContent = '3'; $('#ov-tk-sub').textContent = 'Venta de 3 unidades · máximo 3'; },
+          async act() { $('#ov-tk').hidden = true; p43(true, 3); await pToast('3 tickets de cambio enviados a imprimir'); } },
+        { t: '¡Listo!', say: 'Eso es todo. Recuerda: la boleta se reimprime una sola vez, salvo que el administrador configure otra cosa, y los tickets de cambio los puedes imprimir según la cantidad de productos.', do: 'Listo. Toca «Terminar» cuando quieras.', audio: 'r7', target: null, last: true,
+          pre() { shot('43', null, [1000, 720, 900]); p43(true, 3); } },
       ],
     },
     pos: {
