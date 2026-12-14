@@ -35,13 +35,6 @@
         <div class="ov-btn" id="ov-open-btn">Abrir caja</div>
       </div>
     </div>
-    <button class="hs" id="hs" type="button" aria-label="Zona a tocar"></button>
-  </div>`;
-
-
-  const postHTML = `
-  <div class="shot" id="shot">
-    <img id="shot-img" alt="Pantalla de la caja de Mobile One" src="assets/caja/37.jpg">
     <div class="ov-folio" id="ov-folio" hidden><span id="ov-folio-v">Ej: 1003</span></div>
     <div class="ov-used" id="ov-used" hidden>Reimpresión usada · 1 de 1</div>
     <div class="ov-cnt" id="ov-cnt" hidden>Impresos 0 de 3</div>
@@ -57,6 +50,7 @@
     </div>
     <button class="hs" id="hs" type="button" aria-label="Zona a tocar"></button>
   </div>`;
+
 
   const posHTML = `
   <div class="term rep"><div class="term__scr">
@@ -157,8 +151,10 @@
       <div class="sb"><span>13:37</span><span>▲ ▮</span></div>
       <div class="big-ok sm"><div class="c">${CHECK}</div><h3>Venta completada</h3></div>
       <div class="tbl doc"><div><span>Documento emitido</span><span></span></div><div><span>Tipo</span><span>Boleta electrónica</span></div><div><span>N° de comprobante</span><span>9</span></div><div><span>Fecha</span><span>11/12/2026</span></div><div><span>Cliente</span><span>Cliente Genérico</span></div><div><span>Polera básica algodón</span><span>$8.991</span></div><div class="tt"><span>Total</span><span>$8.991</span></div></div>
-      <div class="two"><span class="btn-o">Imprimir</span><span class="btn-o">Tickets de cambio</span></div>
-      <button class="btn-b full" id="t-nueva" type="button">Nueva venta</button>
+      <div class="tkc" id="tk-cnt" hidden></div>
+      <div class="two"><button class="btn-o" id="t-reimp" type="button">Imprimir</button><button class="btn-o" id="t-tickets" type="button">Tickets de cambio</button></div>
+      <button class="btn-b full nv" id="t-nueva" type="button">Nueva venta</button>
+      <div class="modal" id="modal-tk" hidden><div class="mbox"><b>Tickets de cambio</b><small>¿Cuántos tickets de cambio desea imprimir?</small><div class="ov-step sm"><i>−</i><b>1</b><i>+</i></div><small class="c">Impresos 0 de 1</small><div class="mact"><span>Cancelar</span><button class="btn-b" id="t-tk-print" type="button">Imprimir</button></div></div></div>
     </section>
   </div></div>`;
 
@@ -187,7 +183,7 @@
   const FLOWS = {
     caja: {
       html: cajaHTML, w: 1920, h: 1200, other: 'pos', otherLabel: 'Probar el POS móvil',
-      done: 'Venta cerrada en caja: ingreso con número de cajero y PIN, carro, cliente, documento, pago y boleta electrónica.',
+      done: 'Venta cerrada en caja: ingreso con número de cajero y PIN, apertura de caja, carro, cliente, documento, pago y boleta electrónica. Además sabes reimprimir una boleta (una vez, según lo que configure el administrador) e imprimir tickets de cambio (según la cantidad de productos).',
       steps: [
         { t: 'Ingresa a la caja', say: 'Partamos desde el principio: abrir la caja. Escribe tu número de cajero, que son cuatro dígitos y lo encuentras en tu ficha de usuario. Luego toca Continuar.', do: 'Toca «Continuar»', audio: 'm1', target: '#ov-btn',
           pre() { shot('02', null, [1555, 600, 700]); $('#ov-login').hidden = false; $('#ov-val').textContent = '0000'; $('#ov-input').classList.remove('on'); },
@@ -213,14 +209,7 @@
         { t: 'Registra el monto', say: 'Escribe cuánto te entrega el cliente, o usa Todo el saldo, y toca Registrar. El sistema calcula el vuelto solito.', do: 'Toca «Registrar $20.000 recibido»', audio: 'm15', target: '#hs', pre() { shot('34', [1614, 1091, 276, 50]); } },
         { t: 'Finaliza la venta', say: 'Todo el total quedó pagado, y ves cuánto vuelto entregar. Toca Finalizar venta.', do: 'Toca «Finalizar venta»', audio: 'm16', target: '#hs', pre() { shot('35', [1620, 1091, 270, 50]); },
           async act() { shot('36', null); await wait(1200); } },
-        { t: '¡Venta lista!', say: '¡Eso es todo! Venta completada, con su boleta electrónica. Para atender al siguiente cliente, toca Nueva venta, o aprieta Enter.', do: 'Listo. Toca «Terminar» cuando quieras.', audio: 'm17', target: null, last: true, pre() { shot('37', null); } },
-      ],
-    },
-    post: {
-      html: postHTML, w: 1920, h: 1200, other: 'caja', otherLabel: 'Ver la venta en caja',
-      done: 'Ya sabes reimprimir una boleta (una vez, según lo que configure el administrador) e imprimir tickets de cambio (los que necesites, según la cantidad de productos).',
-      steps: [
-        { t: 'Tickets de cambio', say: 'Al terminar una venta, abajo a la derecha, tienes Imprimir documento y Tickets de cambio. El ticket de cambio es el comprobante que le entregas al cliente por cada producto, por si después quiere cambiarlo. Toca Tickets de cambio.', do: 'Toca «Tickets de cambio»', audio: 'r1', target: '#hs',
+        { t: '¡Venta lista! Tickets de cambio', say: '¡Eso es todo! Venta completada, con su boleta electrónica. Abajo a la derecha tienes Imprimir documento y Tickets de cambio. El ticket de cambio es el comprobante que le entregas al cliente por cada producto, por si después quiere cambiarlo. Toca Tickets de cambio.', do: 'Toca «Tickets de cambio»', audio: 'r1', target: '#hs',
           pre() { shot('37', [1371, 390, 158, 62], [1370, 440, 900]); },
           async act() { $('#ov-tk').hidden = false; $('#ov-tk-n').textContent = '2'; await wait(250); } },
         { t: 'Elige cuántos imprimir', say: 'Elige cuántos tickets quieres imprimir. Puedes imprimir los que quieras, según la cantidad de productos: esta venta tiene tres unidades, así que hasta tres. Toca Imprimir.', do: 'Toca «Imprimir»', audio: 'r2', target: '#ov-tk-btn',
@@ -239,12 +228,12 @@
           pre() { shot('43', null); p43(true, 0); $('#ov-tk').hidden = false; $('#ov-tk-n').textContent = '3'; $('#ov-tk-sub').textContent = 'Venta de 3 unidades · máximo 3'; },
           async act() { $('#ov-tk').hidden = true; p43(true, 3); await pToast('3 tickets de cambio enviados a imprimir'); } },
         { t: '¡Listo!', say: 'Eso es todo. Recuerda: la boleta se reimprime una sola vez, salvo que el administrador configure otra cosa, y los tickets de cambio los puedes imprimir según la cantidad de productos.', do: 'Listo. Toca «Terminar» cuando quieras.', audio: 'r7', target: null, last: true,
-          pre() { shot('43', null, [1000, 720, 900]); p43(true, 3); } },
+          pre() { shot('43', null, [1000, 720, 900]); p43(true, 3); } }
       ],
     },
     pos: {
       html: posHTML, w: 300, h: 640, zoom: 1.2, other: 'caja', otherLabel: 'Probar la venta en caja',
-      done: 'Vendiste con el POS móvil: ingreso con tu usuario, carro, producto con variantes, checkout, pago con tarjeta y boleta electrónica.',
+      done: 'Vendiste con el POS móvil: ingreso con tu usuario, carro, producto con variantes, checkout, pago con tarjeta y boleta electrónica. Además sabes imprimir tickets de cambio y reimprimir la boleta (una vez, según lo que configure el administrador).',
       steps: [
         { t: 'Abre la app', say: 'Ahora el POS móvil. Enciende el equipo y toca la app Mobile One.', do: 'Toca «Mobile One»', audio: 'pm1', scr: 'home', target: '#t-app' },
         { t: 'Asocia la tienda (solo la primera vez)', say: 'La primera vez, un supervisor asocia el equipo a la tienda: toca Ingresar con código QR y escanea el código de la tienda, que está en el BackOffice.', do: 'Toca «Ingresar con código QR»', audio: 'pm2', scr: 'tienda', target: '#t-qrtienda',
@@ -267,10 +256,17 @@
           act() { showScr('opere'); $('#op-note').textContent = 'Esperando la tarjeta del cliente…'; return wait(500); } },
         { t: 'El cliente paga', say: 'El cliente acerca o inserta su tarjeta en el equipo. Toca el equipo para simular el pago.', do: 'Toca el equipo', audio: 'pm13', scr: 'opere', target: '#t-pinpad', pre() { $('#op-note').textContent = 'Esperando la tarjeta del cliente…'; },
           async act() { $('#op-note').textContent = 'Procesando…'; await wait(1200); } },
-        { t: '¡Venta lista!', say: '¡Listo! La venta quedó completada, con su boleta electrónica. Puedes imprimirla, o tocar Nueva venta para seguir.', do: 'Listo. Toca «Terminar» cuando quieras.', audio: 'pm14', scr: 'pfin', target: null, last: true },
+        { t: '¡Venta lista! Tickets de cambio', say: '¡Listo! La venta quedó completada, con su boleta electrónica. Abajo tienes Imprimir y Tickets de cambio. El ticket de cambio es el comprobante que le entregas al cliente por cada producto. Toca Tickets de cambio.', do: 'Toca «Tickets de cambio»', audio: 'pm14', scr: 'pfin', target: '#t-tickets', pre() { tkReset(); },
+          act() { $('#modal-tk').hidden = false; return wait(300); } },
+        { t: 'Elige cuántos imprimir', say: 'Elige cuántos tickets imprimir. Puedes imprimir los que quieras, según la cantidad de productos. Esta venta tiene una unidad, así que uno. Toca Imprimir.', do: 'Toca «Imprimir»', audio: 'pm15', scr: 'pfin', target: '#t-tk-print', pre() { tkReset(); $('#modal-tk').hidden = false; },
+          act() { $('#modal-tk').hidden = true; $('#tk-cnt').hidden = false; $('#tk-cnt').textContent = 'Tickets de cambio: impresos 1 de 1'; toast('Ticket de cambio enviado a imprimir'); return wait(500); } },
+        { t: 'Reimprime la boleta', say: 'Para reimprimir la boleta, toca Imprimir. De forma estándar, una boleta se puede reimprimir una sola vez. El administrador de la tienda puede configurar ese límite.', do: 'Toca «Imprimir»', audio: 'pm16', scr: 'pfin', target: '#t-reimp', pre() { tkReset(); $('#tk-cnt').hidden = false; $('#tk-cnt').textContent = 'Tickets de cambio: impresos 1 de 1'; },
+          act() { const b = $('#t-reimp'); b.disabled = true; b.textContent = 'Reimpresa ✓'; toast('Boleta reimpresa'); return wait(500); } },
+        { t: '¡Listo!', say: 'Eso es todo. La boleta se reimprime una sola vez, salvo que el administrador configure otra cosa, y los tickets de cambio los imprimes según la cantidad de productos. Para atender al siguiente cliente, toca Nueva venta.', do: 'Listo. Toca «Terminar» cuando quieras.', audio: 'pm17', scr: 'pfin', target: null, last: true, pre() { tkReset(); $('#tk-cnt').hidden = false; $('#tk-cnt').textContent = 'Tickets de cambio: impresos 1 de 1'; const b = $('#t-reimp'); b.disabled = true; b.textContent = 'Reimpresa ✓'; } }
       ],
     },
   };
+  function tkReset() { $('#modal-tk').hidden = true; $('#tk-cnt').hidden = true; const b = $('#t-reimp'); b.disabled = false; b.textContent = 'Imprimir'; }
   function payReset() { $('#modal-monto').hidden = true; $('#pay-lines').innerHTML = ''; $('#pay-tiles').hidden = false; $('#t-terminar').disabled = true; }
   function payAdded() { $('#pay-lines').innerHTML = '<div class="pl"><span><b>Tarjeta 1</b><small>Pago con tarjeta</small></span><b>$8.991</b></div>'; $('#pay-tiles').hidden = true; $('#t-terminar').disabled = false; }
 
